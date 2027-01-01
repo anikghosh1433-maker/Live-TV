@@ -31,6 +31,24 @@ jobs:
       - name: Restore custom files
         run: git checkout -- pubspec.yaml lib/main.dart
 
+      - name: Add Internet & Android TV support
+        run: |
+          python3 -c '
+          path = "android/app/src/main/AndroidManifest.xml"
+          with open(path, "r") as f:
+              data = f.read()
+          if "android.permission.INTERNET" not in data:
+              data = data.replace("<application", "<uses-permission android:name=\"android.permission.INTERNET\"/>\n    <uses-feature android:name=\"android.software.leanback\" android:required=\"false\"/>\n    <uses-feature android:name=\"android.hardware.touchscreen\" android:required=\"false\"/>\n    <application")
+          if "usesCleartextTraffic" not in data:
+              data = data.replace("<application", "<application android:usesCleartextTraffic=\"true\"")
+          data = data.replace(
+              "android.intent.category.LAUNCHER\"",
+              "android.intent.category.LAUNCHER\"/>\n                <category android:name=\"android.intent.category.LEANBACK_LAUNCHER\""
+          )
+          with open(path, "w") as f:
+              f.write(data)
+          '
+
       - name: Install dependencies
         run: flutter pub get
 
